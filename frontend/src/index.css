@@ -1,0 +1,251 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* ── LIGHT THEME (Default) ── */
+  :root {
+    --bg-primary: #ffffff;
+    --text-primary: #1e1b4b;
+    --text-secondary: #6366f1;
+    --text-muted: #6b7280;
+
+    /* Auth card – pure white, enhanced shadow & border */
+    --card-bg: #ffffff;
+    --card-border: rgba(99, 102, 241, 0.2);
+    --card-shadow: 0 20px 50px rgba(99, 102, 241, 0.15), 0 10px 20px rgba(0, 0, 0, 0.05);
+
+    /* Glass for left side feature cards & toggle btn */
+    --glass-bg: #ffffff;
+    --glass-border: rgba(99, 102, 241, 0.2);
+    --glass-shadow: 0 4px 12px rgba(99, 102, 241, 0.08);
+    --glass-hover-bg: #f8f7ff;
+    --glass-hover-shadow: 0 8px 20px rgba(99, 102, 241, 0.12);
+
+    /* Inputs */
+    --input-bg: #f5f3ff;
+    --input-border: rgba(99, 102, 241, 0.25);
+    --input-focus-border: #6366f1;
+    --input-focus-shadow: rgba(99, 102, 241, 0.15);
+    --input-text: #1e1b4b;
+    --input-placeholder: #9ca3af;
+
+    /* Role tabs */
+    --tab-bar-bg: #e0e7ff;
+    --tab-bar-border: rgba(99, 102, 241, 0.15);
+    --tab-active-bg: #ffffff;
+    --tab-active-color: #4f46e5;
+    --tab-active-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+    --tab-inactive-color: #6b7280;
+
+    /* Google button – clean white, soft border and refined shadow */
+    --google-btn-bg: #ffffff;
+    --google-btn-border: rgba(99, 102, 241, 0.15);
+    --google-btn-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    --google-btn-hover-bg: #f8f7ff;
+    --google-btn-hover-border: rgba(99, 102, 241, 0.3);
+    --google-btn-hover-shadow: 0 4px 12px rgba(99, 102, 241, 0.1);
+
+    /* Divider */
+    --divider-color: rgba(99, 102, 241, 0.15);
+
+    /* No blobs in light mode – clean white background */
+    --blob-opacity: 0;
+
+    /* Feature card icon colors */
+    --icon-bg-blue: rgba(99, 102, 241, 0.1);
+    --icon-bg-purple: rgba(139, 92, 246, 0.1);
+    --icon-bg-emerald: rgba(16, 185, 129, 0.1);
+  }
+
+  /* ── DARK THEME ── */
+  .dark {
+    --bg-primary: #020617;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+
+    --card-bg: rgba(255, 255, 255, 0.05);
+    --card-border: rgba(255, 255, 255, 0.1);
+    --card-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --glass-hover-bg: rgba(255, 255, 255, 0.1);
+
+    --input-bg: rgba(15, 23, 42, 0.6);
+    --input-border: rgba(255, 255, 255, 0.1);
+    --input-focus-border: #818cf8;
+    --input-focus-shadow: rgba(99, 102, 241, 0.25);
+    --input-text: #f8fafc;
+    --input-placeholder: #475569;
+
+    --tab-bar-bg: rgba(15, 23, 42, 0.6);
+    --tab-bar-border: rgba(255, 255, 255, 0.05);
+    --tab-active-bg: rgba(255, 255, 255, 0.12);
+    --tab-active-color: #f8fafc;
+    --tab-active-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    --tab-inactive-color: #64748b;
+
+    --google-btn-bg: rgba(255, 255, 255, 0.05);
+    --google-btn-border: rgba(255, 255, 255, 0.1);
+    --google-btn-shadow: none;
+    --google-btn-hover-bg: rgba(255, 255, 255, 0.1);
+
+    --divider-color: rgba(255, 255, 255, 0.07);
+
+    --blob-opacity: 0.2;
+
+    --icon-bg-blue: rgba(99, 102, 241, 0.15);
+    --icon-bg-purple: rgba(139, 92, 246, 0.15);
+    --icon-bg-emerald: rgba(16, 185, 129, 0.15);
+  }
+
+  body {
+    @apply transition-colors duration-300;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Outfit', sans-serif;
+  }
+
+  /* ── Scrollbar ── */
+  .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+  .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: var(--glass-border);
+    border-radius: 9999px;
+  }
+
+  /* ── Input Fields ── */
+  .input-field {
+    background-color: var(--input-bg);
+    border: 1.5px solid var(--input-border);
+    color: var(--input-text);
+    border-radius: 1rem;
+    padding: 0.875rem 1rem 0.875rem 3rem;
+    width: 100%;
+    transition: all 0.2s;
+    outline: none;
+    font-size: 0.95rem;
+    font-family: 'Outfit', sans-serif;
+  }
+  .input-field::placeholder { color: var(--input-placeholder); }
+  .input-field:focus {
+    border-color: var(--input-focus-border);
+    box-shadow: 0 0 0 3px var(--input-focus-shadow);
+    background-color: var(--glass-hover-bg);
+  }
+  .input-field.pr-12 { padding-right: 3rem; }
+
+  /* ── Role Tab Bar ── */
+  .role-tab-bar {
+    background-color: var(--tab-bar-bg);
+    border: 1px solid var(--tab-bar-border);
+    padding: 0.375rem;
+    border-radius: 1rem;
+    margin-bottom: 2rem;
+    display: flex;
+  }
+  .role-tab-active {
+    background-color: var(--tab-active-bg);
+    color: var(--tab-active-color) !important;
+    box-shadow: var(--tab-active-shadow);
+  }
+  .role-tab-inactive {
+    color: var(--tab-inactive-color);
+  }
+
+  /* ── Auth Card ── */
+  .auth-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: blur(20px);
+  }
+
+  /* ── Google Button ── */
+  .google-btn {
+    background-color: var(--google-btn-bg);
+    border: 1.5px solid var(--google-btn-border);
+    box-shadow: var(--google-btn-shadow);
+    transition: all 0.2s;
+    width: 100%;
+    padding: 0.875rem 1.5rem;
+    border-radius: 1.25rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    color: var(--text-primary);
+  }
+  .google-btn:hover { 
+    background-color: var(--google-btn-hover-bg);
+    border-color: var(--google-btn-hover-border, var(--google-btn-border));
+    box-shadow: var(--google-btn-hover-shadow, var(--google-btn-shadow));
+  }
+
+  /* ── Feature Cards (left side) ── */
+  .feature-card {
+    background-color: var(--glass-bg);
+    border: 1.5px solid var(--glass-border);
+    box-shadow: var(--glass-shadow, none);
+    backdrop-filter: blur(12px);
+    transition: all 0.3s;
+    border-radius: 1rem;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .feature-card:hover { 
+    background-color: var(--glass-hover-bg);
+    box-shadow: var(--glass-hover-shadow, none);
+    transform: translateY(-2px);
+  }
+
+  .feature-icon-blue { background-color: var(--icon-bg-blue); }
+  .feature-icon-purple { background-color: var(--icon-bg-purple); }
+  .feature-icon-emerald { background-color: var(--icon-bg-emerald); }
+}
+
+@layer utilities {
+  .glass {
+    background-color: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    @apply shadow-lg;
+  }
+  .glass-hover {
+    transition: all 0.3s;
+  }
+  .glass-hover:hover {
+    background-color: var(--glass-hover-bg);
+  }
+
+  .text-gradient {
+    background: linear-gradient(135deg, #4f46e5, #6366f1, #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .dark .text-gradient {
+    background: linear-gradient(135deg, #818cf8, #a78bfa, #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .animate-blob { animation: blob 7s infinite; }
+  .animation-delay-2000 { animation-delay: 2s; }
+  .animation-delay-4000 { animation-delay: 4s; }
+
+  @keyframes blob {
+    0%   { transform: translate(0px, 0px) scale(1); }
+    33%  { transform: translate(30px, -50px) scale(1.1); }
+    66%  { transform: translate(-20px, 20px) scale(0.9); }
+    100% { transform: translate(0px, 0px) scale(1); }
+  }
+}
