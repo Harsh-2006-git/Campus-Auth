@@ -13,7 +13,7 @@ app.set('trust proxy', 1);
 // Security & Parsing Middleware
 app.use(helmet());
 
-const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:3030,http://localhost:3032,http://localhost:5173,http://localhost:5174')
+const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:3030,http://localhost:3032,http://localhost:3033,http://localhost:5173,http://localhost:5174')
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);

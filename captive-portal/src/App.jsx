@@ -5,8 +5,12 @@ import {
   Loader2, LogOut, ExternalLink
 } from 'lucide-react';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3031/api';
-const CAMPUSAUTH_URL = import.meta.env.VITE_CAMPUSAUTH_URL || 'http://localhost:3030';
+const API_BASE =
+  import.meta.env.VITE_API_BASE_URL ||
+  `${window.location.protocol}//${window.location.hostname}:3031/api`;
+const CAMPUSAUTH_URL =
+  import.meta.env.VITE_CAMPUSAUTH_URL ||
+  `${window.location.protocol}//${window.location.hostname}:3030`;
 
 /**
  * Extracts gateway-supplied captive portal parameters from the redirect query string.

@@ -81,46 +81,77 @@ export class MikroTikAdapter extends GatewayAdapter {
     return {
       ok: true,
       mode: 'radius-direct',
-      message: `MikroTik HotSpot delegates RADIUS authentication for ${username} directly to FreeRADIUS.`,
+      message: `MikroTik HotS
+      pot delegates RADIUS authentication for ${username} directly to FreeRADIUS.`,
     };
   }
 
   async authorizeDevice({ username, macAddress, ipAddress }) {
+
     if (!this.isConfigured()) {
       return this.restRequest('/system/identity', 'GET');
     }
     if (!macAddress && !ipAddress) {
       return { ok: false, error: 'macAddress or ipAddress is required to authorize on MikroTik HotSpot.' };
     }
-    return this.restRequest('/ip/hotspot/active/login', 'POST', {
-      user: username,
-      ...(macAddress ? { 'mac-address': macAddress } : {}),
-      ...(ipAddress ? { ip: ipAddress } : {}),
+
+    const commentTag = `campusauth:${String(username || '').toUpperCase()}`;
+    const existingRes = await this.restRequest('/ip/hotspot/ip-binding', 'GET');
+    if (existingRes.ok && Array.isArray(existingRes.data)) {
+      const alreadyBound = existingRes.data.find((item) => {
+        const sameMac = macAddress && String(item['mac-address'] || '').toUpperCase() === String(macAddress).toUpperCase();
+        const sameIp = ipAddress && String(item.address || '') === String(ipAddress);
+        return (sameMac || sameIp) && item.type === 'bypassed';
+      });
+      if (alreadyBound) {
+        return { ok: true, data: alreadyBound };
+      }
+    }
+
+    return this.restRequest('/ip/hotspot/ip-binding/add', 'POST', {
+      type: 'bypassed',
+      comment: commentTag,
+      ...(macAddress ? { 'mac-address': String(macAddress).toUpperCase() } : {}),
+      ...(ipAddress ? { address: ipAddress } : {}),
     });
   }
 
   async disconnectDevice({ macAddress, gatewaySessionId, username }) {
+    let disconnected = 0;
+
     const sessionsRes = await this.getActiveSessions();
     if (!sessionsRes.ok) return sessionsRes;
 
     const active = Array.isArray(sessionsRes.data) ? sessionsRes.data : [];
-    const matches = active.filter((item) => {
+    const activeMatches = active.filter((item) => {
       if (gatewaySessionId && item['.id'] === gatewaySessionId) return true;
       if (macAddress && String(item['mac-address'] || '').toUpperCase() === String(macAddress).toUpperCase()) return true;
       if (username && String(item.user || '').toUpperCase() === String(username).toUpperCase()) return true;
       return false;
     });
 
-    if (matches.length === 0) {
-      return { ok: true, disconnected: 0, message: 'No matching active MikroTik HotSpot session found.' };
-    }
-
-    for (const entry of matches) {
+    for (const entry of activeMatches) {
       const delRes = await this.restRequest(`/ip/hotspot/active/${encodeURIComponent(entry['.id'])}`, 'DELETE');
       if (!delRes.ok) return delRes;
+      disconnected += 1;
     }
 
-    return { ok: true, disconnected: matches.length };
+    const bindingsRes = await this.restRequest('/ip/hotspot/ip-binding', 'GET');
+    if (bindingsRes.ok && Array.isArray(bindingsRes.data)) {
+      const commentTag = username ? `campusauth:${String(username).toUpperCase()}` : '';
+      const bindingMatches = bindingsRes.data.filter((item) => {
+        if (macAddress && String(item['mac-address'] || '').toUpperCase() === String(macAddress).toUpperCase()) return true;
+        if (commentTag && String(item.comment || '').toUpperCase() === commentTag) return true;
+        return false;
+      });
+      for (const b of bindingMatches) {
+        const delRes = await this.restRequest(`/ip/hotspot/ip-binding/${encodeURIComponent(b['.id'])}`, 'DELETE');
+        if (!delRes.ok) return delRes;
+        disconnected += 1;
+      }
+    }
+
+    return { ok: true, disconnected };
   }
 
   async revokeUser({ username }) {
