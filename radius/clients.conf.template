@@ -1,0 +1,27 @@
+# FreeRADIUS Authorized Clients (Wi-Fi Gateways & CampusAuth Backend)
+# Secrets are injected from environment variables by entrypoint.sh at startup.
+# Never use the default testing123 secret in production.
+
+client localhost {
+    ipaddr = 127.0.0.1
+    secret = ${RADIUS_SHARED_SECRET}
+    shortname = localhost-healthcheck
+    nas_type = other
+    require_message_authenticator = yes
+}
+
+client campusauth_backend_docker {
+    ipaddr = ${RADIUS_BACKEND_SUBNET}
+    secret = ${RADIUS_SHARED_SECRET}
+    shortname = campusauth-backend
+    nas_type = other
+    require_message_authenticator = yes
+}
+
+client campus_wifi_gateway {
+    ipaddr = ${RADIUS_GATEWAY_SUBNET}
+    secret = ${RADIUS_GATEWAY_SECRET}
+    shortname = mits-wifi-gateway
+    nas_type = other
+    require_message_authenticator = yes
+}

@@ -195,7 +195,7 @@ const StudentManagement = () => {
                                                 </div>
                                                 <div>
                                                     <p className={`font-bold text-sm ${isDarkMode ? "text-white" : "text-slate-900"}`}>
-                                                        {student.fullName?.firstName} {student.fullName?.lastName}
+                                                        {[student.fullName?.firstName, student.fullName?.middleName, student.fullName?.lastName].filter(Boolean).join(" ")}
                                                     </p>
                                                     <p className="text-[10px] font-mono text-slate-500 uppercase">
                                                         {student.admissionDetails?.enrollmentNumber || "No Enrollment"}

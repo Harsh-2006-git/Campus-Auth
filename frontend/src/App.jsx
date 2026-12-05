@@ -9,6 +9,11 @@ import Dashboard from './pages/admin/Dashboard';
 import StudentManagement from './pages/admin/StudentManagement';
 import FormManagement from './pages/admin/FormManagement';
 import AdminAppManagement from './pages/admin/AdminAppManagement';
+import WifiDashboard from './pages/admin/WifiDashboard';
+import WifiStudents from './pages/admin/WifiStudents';
+import WifiSessions from './pages/admin/WifiSessions';
+import WifiLogs from './pages/admin/WifiLogs';
+import WifiSettings from './pages/admin/WifiSettings';
 import DeveloperPortal from './pages/DeveloperPortal';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -79,6 +84,11 @@ function AppContent() {
           <Route path="bulk-register" element={<Dashboard />} />
           <Route path="form" element={<FormManagement />} />
           <Route path="apps" element={<AdminAppManagement />} />
+          <Route path="wifi" element={<WifiDashboard />} />
+          <Route path="wifi-students" element={<WifiStudents />} />
+          <Route path="wifi-sessions" element={<WifiSessions />} />
+          <Route path="wifi-logs" element={<WifiLogs />} />
+          <Route path="wifi-settings" element={<WifiSettings />} />
         </Route>
       </Routes>
       {!hideFooter && <Footer />}

@@ -1,0 +1,4 @@
+pap {
+    # Normalise base64/hex encoded passwords and headered hashes such as {SSHA256} in Password-With-Header
+    normalise = yes
+}

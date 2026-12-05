@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "CampusAuth MITS",
+    "slug": "campusauth-mits",
+    "version": "1.0.0",
+    "scheme": "campusauthmits",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "in.ac.mitsgwl.campusauth"
+    },
+    "android": {
+      "package": "in.ac.mitsgwl.campusauth"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-web-browser"
+    ]
+  }
+}

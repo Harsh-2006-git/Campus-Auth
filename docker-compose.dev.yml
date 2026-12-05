@@ -1,0 +1,12 @@
+# Local Development Override for running Node.js on Windows host + Docker FreeRADIUS & PostgreSQL
+# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d radius-postgres freeradius
+services:
+  radius-postgres:
+    ports:
+      - "127.0.0.1:${RADIUS_PG_PORT:-5433}:5432"
+
+  freeradius:
+    environment:
+      # Docker Desktop on Windows NATs 127.0.0.1 traffic via 172.16.0.0/12 or 192.168.65.0/24
+      RADIUS_BACKEND_SUBNET: ${RADIUS_BACKEND_SUBNET:-172.16.0.0/12}
+      RADIUS_GATEWAY_SUBNET: ${RADIUS_GATEWAY_SUBNET:-192.168.0.0/16}

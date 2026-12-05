@@ -16,9 +16,24 @@ export default function Home() {
     }
   }, [navigate]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      try {
+        await fetch('http://localhost:3031/api/auth/passkey/revoke', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      } catch {
+        // Proceed with client logout even if revoke call fails
+      }
+    }
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    localStorage.removeItem('passkey');
+    localStorage.removeItem('temp_user');
+    localStorage.removeItem('temp_token');
+    window.dispatchEvent(new Event('auth-change'));
     navigate('/login');
   };
 

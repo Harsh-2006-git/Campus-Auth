@@ -103,11 +103,19 @@ export default function HMSAuth() {
           setSuccess("Successfully authenticated! Redirecting to onboarding...");
           setTimeout(() => navigate("/onboarding"), 1000);
         } else {
+          localStorage.removeItem("temp_user");
+          localStorage.removeItem("temp_token");
           localStorage.setItem("user", JSON.stringify(user));
           localStorage.setItem("token", token);
+          if (response.data.passkey) {
+            localStorage.setItem("passkey", response.data.passkey);
+          }
+          if (response.data.wifiCredentials?.wifiPassword) {
+            sessionStorage.setItem("wifi_initial_password", response.data.wifiCredentials.wifiPassword);
+          }
           window.dispatchEvent(new Event("auth-change"));
-          setSuccess("Successfully authenticated!");
-          setTimeout(() => navigate("/"), 1000);
+          setSuccess("Successfully authenticated! Authorized passkey issued.");
+          setTimeout(() => navigate(user.role === 'student' ? "/profile" : "/"), 1000);
         }
       } else {
         setError(response.data.message || "Authentication failed");

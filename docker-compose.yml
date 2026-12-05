@@ -1,0 +1,151 @@
+services:
+  mongodb:
+    image: mongo:8.0
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal_net
+    # Never publish MongoDB publicly in production
+
+  radius-postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${RADIUS_DB_NAME:-radius_db}
+      POSTGRES_USER: ${RADIUS_DB_USER:-radius}
+      POSTGRES_PASSWORD: ${RADIUS_DB_PASSWORD:?Set RADIUS_DB_PASSWORD}
+    volumes:
+      - radius_pg_data:/var/lib/postgresql/data
+      - ./radius/sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${RADIUS_DB_USER:-radius} -d ${RADIUS_DB_NAME:-radius_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - radius_net
+
+  freeradius:
+    build:
+      context: ./radius
+    restart: unless-stopped
+    depends_on:
+      radius-postgres:
+        condition: service_healthy
+    environment:
+      RADIUS_SHARED_SECRET: ${RADIUS_SHARED_SECRET:?Set RADIUS_SHARED_SECRET}
+      RADIUS_GATEWAY_SECRET: ${RADIUS_GATEWAY_SECRET:-${RADIUS_SHARED_SECRET}}
+      RADIUS_BACKEND_SUBNET: ${RADIUS_BACKEND_SUBNET:-172.16.0.0/12}
+      RADIUS_GATEWAY_SUBNET: ${RADIUS_GATEWAY_SUBNET:-10.0.0.0/8}
+      RADIUS_DB_HOST: radius-postgres
+      RADIUS_DB_PORT: 5432
+      RADIUS_DB_NAME: ${RADIUS_DB_NAME:-radius_db}
+      RADIUS_DB_USER: ${RADIUS_DB_USER:-radius}
+      RADIUS_DB_PASSWORD: ${RADIUS_DB_PASSWORD:?Set RADIUS_DB_PASSWORD}
+    volumes:
+      - ./radius:/opt/radius-config:ro
+      - radius_logs:/var/log/freeradius
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -x freeradius >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    ports:
+      # Bind only to the protected management/gateway interface IP in production
+      - "${RADIUS_BIND_IP:-127.0.0.1}:${RADIUS_HOST_PORT:-1812}:1812/udp"
+      - "${RADIUS_BIND_IP:-127.0.0.1}:${RADIUS_ACCT_HOST_PORT:-1813}:1813/udp"
+    networks:
+      - radius_net
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      radius-postgres:
+        condition: service_healthy
+      freeradius:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 3031
+      MONGO_URI: mongodb://mongodb:27017/hmsnew
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      PASSKEY_SECRET: ${PASSKEY_SECRET:?Set PASSKEY_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      REQUIRE_INSTITUTE_DOMAIN: ${REQUIRE_INSTITUTE_DOMAIN:-true}
+      REQUIRE_RADIUS_SQL: ${REQUIRE_RADIUS_SQL:-true}
+      RADIUS_DB_HOST: radius-postgres
+      RADIUS_DB_PORT: 5432
+      RADIUS_DB_NAME: ${RADIUS_DB_NAME:-radius_db}
+      RADIUS_DB_USER: ${RADIUS_DB_USER:-radius}
+      RADIUS_DB_PASSWORD: ${RADIUS_DB_PASSWORD:?Set RADIUS_DB_PASSWORD}
+      RADIUS_HOST: freeradius
+      RADIUS_AUTH_PORT: 1812
+      RADIUS_SHARED_SECRET: ${RADIUS_SHARED_SECRET:?Set RADIUS_SHARED_SECRET}
+      GATEWAY_TYPE: ${GATEWAY_TYPE:-generic-http}
+      GATEWAY_API_URL: ${GATEWAY_API_URL:-}
+      GATEWAY_API_SECRET: ${GATEWAY_API_SECRET:-}
+      PORTAL_GATEWAY_MODE: ${PORTAL_GATEWAY_MODE:-gateway-api}
+      PORTAL_ALLOWED_REDIRECT_HOSTS: ${PORTAL_ALLOWED_REDIRECT_HOSTS:-localhost,auth.mitsgwl.ac.in,wifi.mitsgwl.ac.in}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://auth.mitsgwl.ac.in,https://wifi.mitsgwl.ac.in}
+    networks:
+      - internal_net
+      - radius_net
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+    restart: unless-stopped
+    networks:
+      - internal_net
+
+  captive-portal:
+    build:
+      context: ./captive-portal
+      args:
+        VITE_API_BASE_URL: ${PUBLIC_API_BASE_URL:-https://wifi.mitsgwl.ac.in/api}
+        VITE_CAMPUSAUTH_URL: ${PUBLIC_CAMPUSAUTH_URL:-https://auth.mitsgwl.ac.in}
+    restart: unless-stopped
+    networks:
+      - internal_net
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - frontend
+      - captive-portal
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infrastructure/nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./infrastructure/nginx/certs:/etc/nginx/certs:ro
+    networks:
+      - internal_net
+
+volumes:
+  mongo_data:
+  radius_pg_data:
+  radius_logs:
+
+networks:
+  internal_net:
+    driver: bridge
+  radius_net:
+    driver: bridge
+    internal: false

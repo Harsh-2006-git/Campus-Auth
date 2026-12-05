@@ -28,7 +28,10 @@ import {
     MessageSquare,
     Activity,
     ListChecks,
-    ShieldCheck
+    ShieldCheck,
+    Wifi,
+    Router,
+    Sliders
 } from "lucide-react";
 import Footer from "../../components/Footer";
 import mitsLogo from "../../assets/mits-logo.png";
@@ -98,6 +101,11 @@ const AdminLayout = () => {
         { id: "students", label: "Student Management", icon: GraduationCap, path: "/admin/students" },
         { id: "apps", label: "App Approvals", icon: ShieldCheck, path: "/admin/apps" },
         { id: "form", label: "Form Builder", icon: ListChecks, path: "/admin/form" },
+        { id: "wifi", label: "Wi-Fi Overview", icon: Wifi, path: "/admin/wifi" },
+        { id: "wifi-students", label: "Wi-Fi Accounts", icon: Users, path: "/admin/wifi-students" },
+        { id: "wifi-sessions", label: "Wi-Fi Sessions", icon: Router, path: "/admin/wifi-sessions" },
+        { id: "wifi-logs", label: "Wi-Fi Auth Logs", icon: Activity, path: "/admin/wifi-logs" },
+        { id: "wifi-settings", label: "Wi-Fi Settings", icon: Sliders, path: "/admin/wifi-settings" },
     ];
 
     return (

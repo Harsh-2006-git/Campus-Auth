@@ -52,9 +52,23 @@ export default function Header() {
     return () => window.removeEventListener("auth-change", handleAuthChange);
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      try {
+        await fetch("http://localhost:3031/api/auth/passkey/revoke", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      } catch {
+        // Proceed with client logout even if revoke call fails
+      }
+    }
     localStorage.removeItem("user");
     localStorage.removeItem("token");
+    localStorage.removeItem("passkey");
+    localStorage.removeItem("temp_user");
+    localStorage.removeItem("temp_token");
     setAuth(null);
     window.dispatchEvent(new Event("auth-change"));
     navigate("/login");
@@ -160,6 +174,9 @@ export default function Header() {
                   <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-gray-100 bg-white shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
                     <div className="p-4 border-b border-indigo-50 bg-indigo-50/30">
                       <p className="text-sm font-bold text-gray-900">{auth.name}</p>
+                      {auth.enrollmentNumber && (
+                        <p className="text-[11px] font-mono font-semibold text-gray-500 mt-0.5">{auth.enrollmentNumber}</p>
+                      )}
                       <p className="text-[11px] text-indigo-600 font-medium mt-0.5 truncate">{auth.email}</p>
                     </div>
                       <div className="p-1.5">
